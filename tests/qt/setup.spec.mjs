@@ -356,7 +356,7 @@ test.describe("her Google setup in her Qt window", () => {
     await expect.poll(() => w.seen("view-setup")).toBe(true);
     const { status } = await signIn(w, { error: "access_denied" });
     await expect.poll(() => w.text("setup-problem")).toContain("you did not allow Nina at Google");
-    test.info().annotations.push({ type: "browser", description: `her listener's answer to the browser: HTTP ${status} (0: no page, the connection closed)` });
+    expect(status, "the browser gets a page, not a closed connection").toBe(200);
     expect(google.tokenForms, "no token asked").toHaveLength(0);
     await expect.poll(() => w.seen("setup-signin-again")).toBe(true);
   });
@@ -365,7 +365,7 @@ test.describe("her Google setup in her Qt window", () => {
     const w = await added();
     await expect.poll(() => w.seen("view-setup")).toBe(true);
     const { status } = await signIn(w, { state: "not-this-sign-ins" });
-    test.info().annotations.push({ type: "browser", description: `her listener's answer to another state: HTTP ${status}` });
+    expect(status, "the browser gets a page for another state too").toBe(200);
     await new Promise((r) => setTimeout(r, 2000));
     expect(google.tokenForms, "no token call").toHaveLength(0);
     expect(await w.step()).not.toBe("projects");
