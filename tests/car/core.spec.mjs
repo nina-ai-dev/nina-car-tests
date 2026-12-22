@@ -197,10 +197,12 @@ test.describe("nina-car's core with her car panel", () => {
 
   test("5. a socket it cannot listen on: her core ends with an error, not a core no view can reach", async ({ car }) => {
     const bad = path.join(car.dir, "x".repeat(120), "core.sock"); // over a unix socket path's 108 bytes
-    const k = (await import("node:child_process")).spawn(CORE, ["-home", car.home, "-grpc", "unix:" + bad], { stdio: "ignore" });
-    const end = await Promise.race([new Promise((ok) => k.once("exit", (code) => ok({ code }))), new Promise((ok) => setTimeout(() => ok(null), 15000))]);
-    if (!end) k.kill("SIGKILL");
+    const k = run(CORE, ["-home", car.home, "-grpc", "unix:" + bad], {});
+    const end = await Promise.race([k.ended, new Promise((ok) => setTimeout(() => ok(null), 15000))]);
+    if (!end) await k.stop("SIGKILL");
     expect(end, "her core ended by itself within 15 s").not.toBeNull();
     expect(end.code, "with an error").not.toBe(0);
+    // and says why: the socket it could not listen on (a binary that only fails, /bin/false, says nothing)
+    expect(k.lines.join("\n"), "her core's words name the socket it could not listen on").toMatch(/listen unix .*core\.sock/);
   });
 });
