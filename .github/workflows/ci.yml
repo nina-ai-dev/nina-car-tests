@@ -38,7 +38,7 @@ jobs:
         with: { repository: nina-ai-dev/nina-host-plugin, path: nina-host-plugin-co }
       - run: mv nina-host-plugin-co ../nina-host-plugin
       - name: tools
-        run: sudo apt-get update -q && sudo apt-get install -y -q ninja-build protobuf-compiler libgl1-mesa-dev libegl1 libxkbcommon0 libfontconfig1 fonts-dejavu-core
+        run: sudo apt-get update -q && sudo apt-get install -y -q ninja-build protobuf-compiler libgl1-mesa-dev libegl1 libxkbcommon0 libfontconfig1 fonts-dejavu-core weston # weston: a headless Wayland (tests/car/ivx-wayland.spec)
       - uses: jurplel/install-qt-action@v4
         with:
           version: ${{ env.QT_VERSION }}
