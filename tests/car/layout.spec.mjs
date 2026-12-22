@@ -6,6 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { test, expect, STAGE, FIXTURES } from "./car.mjs";
+import { APP as QT_APP } from "../qt/qt.mjs";
 
 test.skip(!STAGE, "no installed tree (NINA_CAR_STAGE: the DESTDIR of cmake --install build-car --prefix /usr)");
 
@@ -53,4 +54,13 @@ test("the installed nina-car finds her module and her www beside her, no library
   const end = await c.stop();
   expect(end.code).toBe(0);
   expect(c.err.join("\n"), "her module and her faces found").not.toMatch(/module "Nina" is not installed|Cannot open|No such file/);
+});
+
+// IVX-SEC 7 (ivx-controller, 2026-12-22): no test probe in the car build. The installed nina-car and her module carry no
+// probe (its environment switch's name is the probe's own mark); CONTROL: the desktop view, built with the probe, does.
+test("the installed car build carries no test probe (IVX-SEC 7)", () => {
+  const mark = (f) => fs.readFileSync(f).includes(Buffer.from("NINA_QT_PROBE"));
+  const files = [at("usr/bin/nina-car"), ...fs.readdirSync(at("usr/lib/qt6/qml/Nina")).filter((f) => /\.so(\.|$)/.test(f)).map((f) => at(path.join("usr/lib/qt6/qml/Nina", f)))];
+  for (const f of files) expect(mark(f), `a probe in ${path.relative(STAGE, f)}`).toBe(false);
+  if (fs.existsSync(QT_APP)) expect(mark(QT_APP), `CONTROL: the desktop view (${QT_APP}) has the probe`).toBe(true);
 });
