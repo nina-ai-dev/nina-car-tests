@@ -1,0 +1,862 @@
+{
+ "status": {
+  "floor": "FREEu",
+  "awake": false,
+  "hearing": false,
+  "replying": false,
+  "speaking": false,
+  "mind": false,
+  "pending": 0,
+  "heeding": false,
+  "ears": "local"
+ },
+ "prefs": {
+  "mic": false,
+  "voice": true,
+  "voice_name": "Zephyr",
+  "local": "",
+  "rhvoice": "slt",
+  "paradee": "af_heart",
+  "narration": "important",
+  "wake_word": false,
+  "noise_filter": false,
+  "bubble": 2.56,
+  "bubble_slope": 6,
+  "bubble_points": [
+   [
+    1,
+    3
+   ]
+  ],
+  "bubble_offset": 3
+ },
+ "choices": {
+  "local": [
+   "",
+   "rhvoice",
+   "paradee"
+  ],
+  "narration": [
+   "off",
+   "urgent",
+   "important",
+   "info"
+  ],
+  "noise_filter": null,
+  "paradee": [
+   "af_heart",
+   "am_puck",
+   "bf_isabella",
+   "bm_fable"
+  ],
+  "rhvoice": [
+   "alan",
+   "bdl",
+   "clb",
+   "slt"
+  ],
+  "voice_name": [
+   "",
+   "Puck",
+   "Charon",
+   "Kore",
+   "Fenrir",
+   "Aoede",
+   "Leda",
+   "Orus",
+   "Zephyr",
+   "Achernar",
+   "Achird",
+   "Algenib",
+   "Algieba",
+   "Alnilam",
+   "Autonoe",
+   "Callirrhoe",
+   "Despina",
+   "Enceladus",
+   "Erinome",
+   "Gacrux",
+   "Iapetus",
+   "Laomedeia",
+   "Pulcherrima",
+   "Rasalgethi",
+   "Sadachbia",
+   "Sadaltager",
+   "Schedar",
+   "Sulafat",
+   "Umbriel",
+   "Vindemiatrix",
+   "Zubenelgenubi"
+  ],
+  "wake_word": null
+ },
+ "facts": {
+  "persona": {
+   "artwork": "tinted",
+   "ev": "persona",
+   "mood": "evening",
+   "moon": "new moon",
+   "override": "",
+   "since": "2026-12-08T09:00:00+02:00",
+   "t": 1000
+  },
+  "personas": {
+   "active": "nina",
+   "errors": null,
+   "ev": "personas",
+   "list": [
+    {
+     "alternative": "",
+     "credit": "Claudia by anabology · AI-generated",
+     "face": false,
+     "moods": null,
+     "name": "nina",
+     "said": "Nina",
+     "stands_in": false,
+     "voice": "Zephyr"
+    }
+   ],
+   "t": 1000,
+   "voices": [
+    "Achernar",
+    "Achird",
+    "Algenib",
+    "Algieba",
+    "Alnilam",
+    "Aoede",
+    "Autonoe",
+    "Callirrhoe",
+    "Charon",
+    "Despina",
+    "Enceladus",
+    "Erinome",
+    "Fenrir",
+    "Gacrux",
+    "Iapetus",
+    "Kore",
+    "Laomedeia",
+    "Leda",
+    "Orus",
+    "Puck",
+    "Pulcherrima",
+    "Rasalgethi",
+    "Sadachbia",
+    "Sadaltager",
+    "Schedar",
+    "Sulafat",
+    "Umbriel",
+    "Vindemiatrix",
+    "Zephyr",
+    "Zubenelgenubi"
+   ]
+  },
+  "surprises": {
+   "ev": "surprises",
+   "open": 3,
+   "unseen": 1
+  },
+  "narration": {
+   "ev": "narration",
+   "history": null,
+   "model": "gpt-oss:20b",
+   "resident_chars": 41851,
+   "state": {
+    "available": true,
+    "checked_seconds": 60,
+    "default_google": "gemma-4-26b-a4b-it",
+    "default_local": "gpt-oss:20b",
+    "default_remote": "openai/gpt-oss-20b",
+    "google_allowed": true,
+    "google_there": true,
+    "leaves_device": false,
+    "local_model": "gpt-oss:20b",
+    "local_there": true,
+    "model": "gpt-oss:20b",
+    "on": false,
+    "provider": "local",
+    "remote_allowed": false,
+    "remote_there": false,
+    "resident_chars": 41851,
+    "using": "local"
+   },
+   "t": 1000
+  },
+  "view": {
+   "ev": "view",
+   "lines": []
+  },
+  "whatsapp": {
+   "ev": "whatsapp",
+   "linked": true,
+   "mode": "self",
+   "number": "+10000000000",
+   "chats": [
+    {
+     "name": "Test group",
+     "id": "1@g.us"
+    }
+   ]
+  },
+  "settings": {
+   "advantage": 0.06,
+   "backups": [
+    {
+     "name": "nina-20261207-2200.db",
+     "at": "2026-12-07T22:00:00+02:00",
+     "size": 1048576
+    }
+   ],
+   "dnd": {
+    "spans": [
+     {
+      "from": "22:00",
+      "to": "07:00"
+     }
+    ]
+   },
+   "ev": "settings",
+   "market": {
+    "available": [
+     {
+      "builtin": false,
+      "description": "her own chat on your WhatsApp number: messages to and from her, the groups she reads (a linked device)",
+      "id": "communication@nina-plugins",
+      "installed": true,
+      "kind": "endpoints",
+      "marketplace": "nina-plugins",
+      "name": "communication",
+      "needs": null,
+      "upgradable": false,
+      "version": "0.2.0"
+     },
+     {
+      "builtin": false,
+      "description": "Google: one search across your Gmail, Drive, Calendar and Chat; Calendar, Tasks and Gmail through Google's own MCP servers; YouTube on her screen and the Photos picker (your own project, personal mode)",
+      "id": "google-services@nina-plugins",
+      "installed": true,
+      "kind": "full",
+      "marketplace": "nina-plugins",
+      "name": "google-services",
+      "needs": null,
+      "upgradable": false,
+      "version": "0.7.0"
+     },
+     {
+      "builtin": false,
+      "description": "the home's devices: lights, ventilation, TV, scenes and a room's comfort, through Home Assistant; it provides the home the Household plugin binds (its own process)",
+      "id": "home-assistant@nina-plugins",
+      "installed": true,
+      "kind": "full",
+      "marketplace": "nina-plugins",
+      "name": "home-assistant",
+      "needs": null,
+      "upgradable": false,
+      "version": "0.4.1"
+     },
+     {
+      "builtin": false,
+      "description": "this machine: how warm the computer Nina runs on is, against a limit you set (75 °C by default); and whether the owner's paired phone (Nina Pocket) is near it",
+      "id": "host@nina-plugins",
+      "installed": true,
+      "kind": "endpoints",
+      "marketplace": "nina-plugins",
+      "name": "host",
+      "needs": null,
+      "upgradable": false,
+      "version": "0.3.0"
+     },
+     {
+      "builtin": false,
+      "description": "Nina on house premises: the household's charter, its map and home interface, its people and day",
+      "id": "household@nina-plugins",
+      "installed": true,
+      "kind": "knowledge",
+      "marketplace": "nina-plugins",
+      "name": "household",
+      "needs": null,
+      "upgradable": false,
+      "version": "0.1.0"
+     },
+     {
+      "builtin": true,
+      "description": "the tablet's and the phone's own tools, opening things only (a page, a map, a dialer, an app), and the device's media player as the music domain's backend",
+      "id": "nina-android@nina-plugins",
+      "installed": false,
+      "kind": "endpoints",
+      "marketplace": "nina-plugins",
+      "name": "nina-android",
+      "needs": [
+       "android",
+       "android-actions/1"
+      ],
+      "upgradable": true,
+      "version": "0.2.0"
+     },
+     {
+      "builtin": false,
+      "description": "Studio communication assistant and community organizer",
+      "id": "office-worker@nina-plugins",
+      "installed": false,
+      "kind": "knowledge",
+      "marketplace": "nina-plugins",
+      "name": "office-worker",
+      "needs": null,
+      "upgradable": false,
+      "version": "0.3.1"
+     },
+     {
+      "builtin": false,
+      "description": "Your Prana ventilation units: on, off, night and boost on your local Wi-Fi (their own API, no account); each unit in its room, one of her home's providers (its own process)",
+      "id": "prana@nina-plugins",
+      "installed": true,
+      "kind": "endpoints",
+      "marketplace": "nina-plugins",
+      "name": "prana",
+      "needs": null,
+      "upgradable": false,
+      "version": "0.2.0"
+     },
+     {
+      "builtin": false,
+      "description": "Your Tuya devices: lights, switches and sensors from your Smart Life account",
+      "id": "tuya@nina-plugins",
+      "installed": true,
+      "kind": "endpoints",
+      "marketplace": "nina-plugins",
+      "name": "tuya",
+      "needs": null,
+      "upgradable": false,
+      "version": "0.5.4"
+     }
+    ],
+    "has": [
+     "hass"
+    ],
+    "home": {
+     "candidates": [
+      {
+       "slot": "r1",
+       "room": "living room",
+       "kind": "room",
+       "entity": "living_room",
+       "name": "living room",
+       "status": "bound",
+       "device": "device1"
+      },
+      {
+       "slot": "r1",
+       "room": "living room",
+       "kind": "light",
+       "entity": "light.living_room_lamp",
+       "name": "living room lamp",
+       "status": "bound",
+       "device": "device2"
+      },
+      {
+       "slot": "r2",
+       "room": "kitchen",
+       "kind": "sensor",
+       "entity": "sensor.kitchen_temperature",
+       "name": "kitchen temperature",
+       "status": "bound",
+       "device": "device3"
+      },
+      {
+       "slot": "",
+       "room": "",
+       "kind": "sensor",
+       "entity": "sensor.backup_state",
+       "name": "backup state",
+       "status": "skipped",
+       "reason": "diagnostic",
+       "device": "device4"
+      }
+     ]
+    },
+    "installed": [
+     {
+      "commit": "b3d635e",
+      "generation": 1,
+      "identity": "communication@nina-plugins (main, b3d635e)",
+      "marketplace": "nina-plugins",
+      "name": "communication",
+      "previous": "0.2.0",
+      "ref": "main",
+      "state": "ready",
+      "version": "0.2.0"
+     },
+     {
+      "commit": "caa7610",
+      "generation": 1,
+      "identity": "google-services@nina-plugins (main, caa7610)",
+      "marketplace": "nina-plugins",
+      "name": "google-services",
+      "previous": "0.7.0",
+      "ref": "main",
+      "state": "ready",
+      "version": "0.7.0"
+     },
+     {
+      "commit": "4646258",
+      "generation": 1,
+      "identity": "home-assistant@nina-plugins (main, 4646258)",
+      "marketplace": "nina-plugins",
+      "name": "home-assistant",
+      "previous": "0.4.1",
+      "ref": "main",
+      "state": "ready",
+      "version": "0.4.1"
+     },
+     {
+      "commit": "58c98dc",
+      "generation": 1,
+      "identity": "host@nina-plugins (main, 58c98dc)",
+      "marketplace": "nina-plugins",
+      "name": "host",
+      "previous": "0.2.0",
+      "ref": "main",
+      "state": "ready",
+      "version": "0.3.0"
+     },
+     {
+      "commit": "c36c34e",
+      "identity": "household@nina-plugins (main, c36c34e)",
+      "marketplace": "nina-plugins",
+      "name": "household",
+      "previous": "0.1.0",
+      "ref": "main",
+      "version": "0.1.0"
+     },
+     {
+      "commit": "f9dd3de",
+      "generation": 1,
+      "identity": "prana@nina-plugins (main, f9dd3de)",
+      "marketplace": "nina-plugins",
+      "name": "prana",
+      "previous": "0.2.0",
+      "ref": "main",
+      "state": "ready",
+      "version": "0.2.0"
+     },
+     {
+      "commit": "9d30f29",
+      "generation": 1,
+      "identity": "tuya@nina-plugins (main, 9d30f29)",
+      "marketplace": "nina-plugins",
+      "name": "tuya",
+      "previous": "0.5.3",
+      "ref": "main",
+      "state": "ready",
+      "version": "0.5.4"
+     }
+    ],
+    "last": "",
+    "marketplaces": [
+     {
+      "commit": "f2e1640",
+      "from": "https://github.com/nina-ai-dev/nina-plugins",
+      "name": "nina-plugins",
+      "official": true,
+      "ref": ""
+     }
+    ],
+    "restart": false,
+    "settings": [
+     {
+      "fields": [
+       {
+        "default": "",
+        "help": "Google Cloud, Credentials: an API key restricted to the YouTube Data API v3",
+        "key": "youtube_key",
+        "kind": "secret",
+        "label": "YouTube's API key",
+        "required": false,
+        "set": true,
+        "value": ""
+       },
+       {
+        "default": "",
+        "help": "her own by name, Name=ID, comma separated (unlisted ones too)",
+        "key": "playlists",
+        "kind": "text",
+        "label": "Her playlists",
+        "required": false,
+        "value": "Test=PLtest"
+       },
+       {
+        "default": "",
+        "help": "the calendar she reads and writes (default primary: your own)",
+        "key": "calendar",
+        "kind": "text",
+        "label": "The calendar",
+        "required": false,
+        "value": ""
+       },
+       {
+        "default": "",
+        "help": "the task list she reads and writes, its title (default your first)",
+        "key": "list",
+        "kind": "text",
+        "label": "The task list",
+        "required": false,
+        "value": "192.0.2.10=living room"
+       }
+      ],
+      "name": "google-services",
+      "test": false
+     },
+     {
+      "fields": [
+       {
+        "default": "http://homeassistant.local:8123",
+        "help": "where your Home Assistant answers",
+        "key": "url",
+        "kind": "url",
+        "label": "Home Assistant's address",
+        "required": false,
+        "value": "http://homeassistant.local:8123"
+       },
+       {
+        "default": "",
+        "help": "Home Assistant: your profile, Security, Long-lived access tokens",
+        "key": "token",
+        "kind": "secret",
+        "label": "A long-lived access token",
+        "required": false,
+        "set": true,
+        "value": ""
+       },
+       {
+        "default": "",
+        "help": "a script that says commands to Alexa (alexa_quiet); empty: no glow",
+        "key": "glow_script",
+        "kind": "text",
+        "label": "The Echo's light: its script",
+        "required": false,
+        "value": ""
+       },
+       {
+        "default": "",
+        "help": "her mood shown on Home Assistant's dashboards (sensor.nina_persona); empty: not",
+        "key": "persona_sensor",
+        "kind": "text",
+        "label": "Her persona's sensor",
+        "required": false,
+        "value": ""
+       },
+       {
+        "default": "",
+        "help": "someone in front of her screen (sensor.nina_viewer); empty: none",
+        "key": "radar",
+        "kind": "text",
+        "label": "A radar's sensor",
+        "required": false,
+        "value": ""
+       },
+       {
+        "default": "",
+        "help": "Home Assistant's configuration for her tasks (http://127.0.0.1:8086/mcp); empty: only its own MCP",
+        "key": "config_mcp",
+        "kind": "url",
+        "label": "ha-mcp's address",
+        "required": false,
+        "value": ""
+       }
+      ],
+      "name": "home-assistant",
+      "test": true
+     },
+     {
+      "fields": [
+       {
+        "default": "",
+        "help": "each unit's address and its room: 192.0.2.30=bedroom, 192.0.2.28=living room; its card adds and moves them after",
+        "key": "units",
+        "kind": "text",
+        "label": "Its units (first list)",
+        "required": false,
+        "value": ""
+       }
+      ],
+      "name": "prana",
+      "test": false
+     }
+    ]
+   },
+   "min_stay": "1h30m0s",
+   "name": "",
+   "persona": "auto",
+   "personas": [
+    "graphite:calm",
+    "snapshot:cozy",
+    "tinted:evening",
+    "inkblue:focus",
+    "booth:lively",
+    "sketch:playful",
+    "porcelain:sleep",
+    "contact:wake"
+   ],
+   "plugins": [
+    {
+     "cards": {
+      "home": [],
+      "modules": [],
+      "pages": [
+       {
+        "cards": [
+         [
+          "nina-chat-card",
+          {
+           "all": true,
+           "copy": true,
+           "height": "584px",
+           "lines": 30,
+           "title": "Communication"
+          }
+         ]
+        ],
+        "icon": "mdi:whatsapp",
+        "path": "communication",
+        "title": "Communication"
+       }
+      ],
+      "plugin": "communication",
+      "settings": [
+       [
+        "nina-whatsapp-card",
+        {
+         "subtitle": "her own chat on your WhatsApp number: the linked device, the groups on her screen",
+         "title": "Communication"
+        }
+       ]
+      ],
+      "title": "Communication",
+      "tools": {
+       "whatsapp_read": "communication"
+      }
+     },
+     "name": "communication",
+     "provides": {
+      "messaging": [
+       "whatsapp"
+      ]
+     },
+     "title": "Communication",
+     "web": "/plugins/communication/"
+    },
+    {
+     "cards": {
+      "_doc": "Her screens' cards for Google (nina-live docs/design/plugin-cards.md): the YouTube videos and photos on her Home page and the Google sign-in on her Settings. The Agenda is Nina's own card (acasa side.html, 2026-12-04): her agenda over whichever plugin keeps it. Card types: her presenter's (nina-ha-integration ha-ui/www/nina: nina-domain-card, nina-media-card); modules lists any of this plugin's own.",
+      "home": [
+       [
+        "row",
+        [
+         [
+          "nina-media-card",
+          {
+           "show": "videos",
+           "videos": {
+            "playlist": "PLtest"
+           }
+          }
+         ],
+         [
+          "nina-media-card",
+          {
+           "photos": {
+            "album": "Test album",
+            "interval": 10
+           },
+           "show": "photos"
+          }
+         ]
+        ]
+       ]
+      ],
+      "modules": [],
+      "pages": [],
+      "plugin": "google-services",
+      "settings": [
+       [
+        "nina-setup-card",
+        {
+         "icon": "mdi:google",
+         "only": [
+          "google"
+         ],
+         "subtitle": "her Google account: your calendar, tasks and photos, YouTube's search",
+         "title": "Google"
+        }
+       ]
+      ],
+      "title": "Google",
+      "tools": {}
+     },
+     "name": "google-services",
+     "provides": {
+      "agenda": true,
+      "mail": [
+       "read",
+       "draft"
+      ],
+      "media": [
+       "photos",
+       "videos"
+      ]
+     },
+     "title": "Google",
+     "web": "/plugins/google-services/"
+    },
+    {
+     "cards": {
+      "_doc": "Her screens' cards for the home (nina-live docs/design/plugin-cards.md): the tabs this plugin adds to her side page, no cards on her Home page (the user, 2026-12-05: with the plugin in, only its Home Assistant button beside her gear and its settings card), and which of its tools bring which tab up. The card types are her presenter's (nina-ha-integration ha-ui/www/nina: nina-domain-card); modules lists this plugin's own (home-card.js: what Nina controls, on her settings page). The Radio and Music are Nina's own (her music on the host's MPD: acasa side.html). Light and ventilation are Home Assistant's own dashboards' (the user, 2026-12-03: done properly there): not on her screens.",
+      "home": [],
+      "modules": [
+       "home-card.js"
+      ],
+      "pages": [],
+      "plugin": "home-assistant",
+      "settings": [
+       [
+        "nina-home-control-card",
+        {}
+       ]
+      ],
+      "title": "Home Assistant",
+      "tools": {
+       "home_scenes": "home"
+      }
+     },
+     "name": "home-assistant",
+     "title": "Home Assistant",
+     "web": "/plugins/home-assistant/"
+    },
+    {
+     "cards": {
+      "plugin": "host",
+      "title": "This machine",
+      "_doc": "The host plugin's cards (nina-live docs/design/plugin-cards.md): its settings card is data (plugin/card.go, the qt-view design step 5: her catalog's elements, its cards.json \"data\": a slot whose card is data, drawn by her own nina-plugin-card on a web screen and by a Qt view's components; no card code here): whether its temperature is supervised, the warn and stop temperatures, the period, the sensor, the sensors it sees, the owner's phone. No card of its own on her Home page (the maintainer, 2026-12-08): when supervised, its reading is a row of her own Sensors card (nina-kiosk nina-sensors-card.js, which hears host_state).",
+      "modules": [],
+      "home": [],
+      "pages": [],
+      "tools": {
+       "host_temperature": "home"
+      },
+      "data": [
+       "settings"
+      ]
+     },
+     "name": "host",
+     "title": "This machine",
+     "web": "/plugins/host/"
+    },
+    {
+     "cards": {
+      "_doc": "The prana plugin's card (nina-live docs/design/plugin-cards.md): its module web/prana-card.js defines nina-prana-card on her Settings (the units, each one's room). On her Home page the ventilation shows on her Sensors card, beside the thermometers (her rooms' answer carries it). The card calls the plugin's process through her panel (plugin_call) and hears its prana_state events.",
+      "home": [],
+      "modules": [
+       "prana-card.js"
+      ],
+      "pages": [],
+      "plugin": "prana",
+      "settings": [
+       [
+        "nina-prana-card",
+        {
+         "settings": true
+        }
+       ]
+      ],
+      "title": "Ventilation",
+      "tools": {
+       "prana_units": "home"
+      }
+     },
+     "name": "prana",
+     "title": "Ventilation",
+     "web": "/plugins/prana/"
+    },
+    {
+     "cards": {
+      "_doc": "The tuya plugin's cards (nina-live docs/design/plugin-cards.md): its module web/tuya-card.js defines nina-tuya-card, on her Settings (settings: true: the Smart Life sign-in, the sensors by device ID, the account's devices and their rooms). No card of its own on her Home page (the maintainer, 2026-12-08: 'card should be from Nina'): its readings reach her world, and her own Sensors card (nina-ha-integration nina-sensors-card.js, over nina-live's rooms.nina line) shows her rooms whichever plugin provides them. The card calls the plugin's process through her panel (plugin_call) and hears its tuya_state events.",
+      "home": [],
+      "modules": [
+       "tuya-card.js"
+      ],
+      "pages": [],
+      "plugin": "tuya",
+      "settings": [
+       [
+        "nina-tuya-card",
+        {
+         "settings": true
+        }
+       ]
+      ],
+      "title": "Sensors",
+      "tools": {
+       "tuya_sensors": "home"
+      }
+     },
+     "name": "tuya",
+     "title": "Sensors",
+     "web": "/plugins/tuya/"
+    }
+   ],
+   "setup": {
+    "integrations": [
+     {
+      "forget": true,
+      "id": "gemini",
+      "optional": false,
+      "pages": [
+       "https://aistudio.google.com/apikey"
+      ],
+      "status": {
+       "ok": true,
+       "detail": "the Gemini key I have works"
+      },
+      "steps": 1,
+      "title": "Gemini key",
+      "why": "her voice, her ears and her tasks: without it she cannot talk"
+     }
+    ],
+    "keys": "gemini",
+    "narrate": true,
+    "only": false,
+    "restart": false,
+    "restarting": false
+   },
+   "still": false,
+   "t": 1000,
+   "task_models": {
+    "active": [
+     "google/gemini-3.8-flash",
+     "google/gemini-3.5-flash",
+     "google/gemini-3.5-flash-lite",
+     "google/gemini-3.1-flash-lite"
+    ],
+    "all": [
+     "ollama/gpt-oss:20b",
+     "google/gemini-3.8-flash",
+     "google/gemini-3.5-flash",
+     "google/gemini-3.5-flash-lite",
+     "google/gemini-3.1-flash-lite"
+    ]
+   },
+   "weights": [
+    0.45,
+    0.45,
+    0.1
+   ],
+   "whatsapp": {
+    "linked": true,
+    "mode": "self",
+    "number": "+10000000000"
+   },
+   "whatsapp_show": [
+    "Test group"
+   ]
+  }
+ }
+}

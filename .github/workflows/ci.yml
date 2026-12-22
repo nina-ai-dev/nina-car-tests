@@ -1,0 +1,78 @@
+# nina-car-tests CI: nina-car's main built (the desktop nina-qt and the car build), installed into a stage as the IVX
+# image installs it, and both projects run against it: car (ivx.persona/1 end to end, the installed layout and
+# manifest) and qt (the Qt view through its probe, on panel-bridge before the fake panel). Every push here, every
+# morning against nina-car's main, and by hand.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "30 5 * * *"
+  workflow_dispatch:
+    inputs:
+      nina_car_ref: { description: "nina-car revision to test", default: main }
+
+env:
+  QT_VERSION: "6.12.1"
+  QT_QPA_PLATFORM: offscreen
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: nina-ai-dev/nina-car, ref: "${{ inputs.nina_car_ref || 'main' }}", path: deps/nina-car }
+      - name: fsttm-live at nina-car's pin
+        run: echo "FSTTM_LIVE_REF=$(sed -n 's/^ *FSTTM_LIVE_REF: *//p' deps/nina-car/.github/workflows/ci.yml | head -1)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with: { repository: nina-ai-dev/fsttm-live, ref: "${{ env.FSTTM_LIVE_REF }}", path: deps/fsttm-live }
+      # the "two views, one presenter" specs open her web view beside the Qt view (NINA_WWW)
+      - uses: actions/checkout@v4
+        with: { repository: nina-ai-dev/nina-kiosk, path: deps/nina-kiosk }
+      # a plugin's card from its data: the host plugin's web folder, beside this checkout (fake/paths.mjs pluginWeb)
+      - uses: actions/checkout@v4
+        with: { repository: nina-ai-dev/nina-host-plugin, path: nina-host-plugin-co }
+      - run: mv nina-host-plugin-co ../nina-host-plugin
+      - name: tools
+        run: sudo apt-get update -q && sudo apt-get install -y -q ninja-build protobuf-compiler libgl1-mesa-dev libegl1 libxkbcommon0 libfontconfig1 fonts-dejavu-core
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          host: linux
+          target: desktop
+          arch: linux_gcc_64
+          modules: qtgrpc qtshadertools qtimageformats
+          aqtversion: ">=3.3"
+          cache: true
+      - name: nina-car built (desktop and car) and installed into a stage
+        working-directory: deps/nina-car
+        run: |
+          cmake -S qt -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DFSTTM_LIVE_DIR=$GITHUB_WORKSPACE/deps/fsttm-live
+          cmake --build build
+          cmake -S qt -B build-car -G Ninja -DCMAKE_BUILD_TYPE=Release -DNINA_QT_CAR=ON -DFSTTM_LIVE_DIR=$GITHUB_WORKSPACE/deps/fsttm-live
+          cmake --build build-car
+          DESTDIR=$GITHUB_WORKSPACE/stage cmake --install build-car --prefix /usr
+      - uses: actions/setup-go@v5
+        with: { go-version-file: deps/fsttm-live/go.mod, cache-dependency-path: deps/fsttm-live/go.sum }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - name: playwright (car, qt)
+        env:
+          NINA_CAR: ${{ github.workspace }}/deps/nina-car/qt/build-car/nina-car
+          NINA_CAR_FIXTURES: ${{ github.workspace }}/deps/nina-car/qt/tests/fixtures
+          NINA_CAR_STAGE: ${{ github.workspace }}/stage
+          NINA_QT_APP: ${{ github.workspace }}/deps/nina-car/qt/build/nina-qt
+          NINA_FSTTM: ${{ github.workspace }}/deps/fsttm-live
+          NINA_WWW: ${{ github.workspace }}/deps/nina-kiosk/ha-ui/www/nina
+          TMPDIR: /tmp
+        run: |
+          (cd "$NINA_FSTTM" && go mod download)
+          npm ci
+          npx playwright install --with-deps chromium
+          npx playwright test --reporter=line
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: playwright, path: test-results, if-no-files-found: ignore }

@@ -1,0 +1,19 @@
+{
+  "name": "nina-car-tests",
+  "version": "0.1.0",
+  "description": "nina-car's automated tests: the car panel as the IVX persona component, its installed layout, and the Qt view",
+  "scripts": {
+    "test": "playwright test",
+    "test:car": "playwright test --project=car",
+    "test:qt": "playwright test --project=qt",
+    "report": "playwright show-report"
+  },
+  "repository": { "type": "git", "url": "git+https://github.com/nina-ai-dev/nina-car-tests.git" },
+  "license": "Apache-2.0",
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "ws": "^8.23.1"
+  },
+  "private": true,
+  "type": "module"
+}
