@@ -62,13 +62,14 @@ jobs:
         with: { node-version: 22, cache: npm }
       - name: playwright (car, qt)
         env:
-          NINA_CAR: ${{ github.workspace }}/deps/nina-car/qt/build-car/nina-car
+          NINA_CAR: ${{ github.workspace }}/deps/nina-car/build-car/nina-car
           NINA_CAR_FIXTURES: ${{ github.workspace }}/deps/nina-car/qt/tests/fixtures
           NINA_CAR_STAGE: ${{ github.workspace }}/stage
-          NINA_QT_APP: ${{ github.workspace }}/deps/nina-car/qt/build/nina-qt
+          NINA_QT_APP: ${{ github.workspace }}/deps/nina-car/build/nina-qt
           NINA_FSTTM: ${{ github.workspace }}/deps/fsttm-live
           NINA_WWW: ${{ github.workspace }}/deps/nina-kiosk/ha-ui/www/nina
           TMPDIR: /tmp
+          NINA_REQUIRE_ALL: "1" # a missing binary or stage fails the run (global-setup), never a green of skips
         run: |
           (cd "$NINA_FSTTM" && go mod download)
           npm ci

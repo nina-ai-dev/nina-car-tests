@@ -1,7 +1,14 @@
 // global-setup: fsttm-live's panel-bridge built once before any test (tests/qt/qt.mjs bridgeBin): built inside the
 // first test, a cold build outlasted its 20 s (nina-car CI, 2026-12-22). Only when the qt project can run.
-import { absent, bridgeBin } from "./tests/qt/qt.mjs";
+// NINA_REQUIRE_ALL=1 (CI): what a spec would skip for (a binary, its fixtures, the installed stage) fails the run
+// instead: the first CI run was green with 32 of 35 skipped (the binaries' paths wrong).
+import { absent as qtAbsent, bridgeBin } from "./tests/qt/qt.mjs";
+import { absent as carAbsent, STAGE } from "./tests/car/car.mjs";
 
 export default async function () {
-  if (!absent) bridgeBin();
+  if (process.env.NINA_REQUIRE_ALL) {
+    const missing = [qtAbsent, carAbsent, STAGE ? "" : "no installed stage (NINA_CAR_STAGE)"].filter(Boolean);
+    if (missing.length) throw new Error("NINA_REQUIRE_ALL: " + missing.join("; "));
+  }
+  if (!qtAbsent) bridgeBin();
 }
