@@ -45,7 +45,7 @@ jobs:
           host: linux
           target: desktop
           arch: linux_gcc_64
-          modules: qtgrpc qtshadertools qtimageformats
+          modules: qtgrpc qtshadertools qtimageformats qtnetworkauth # qtnetworkauth: her Google setup page (tests/qt/setup.spec)
           aqtversion: ">=3.3"
           cache: true
       - name: nina-car built (desktop and car) and installed into a stage

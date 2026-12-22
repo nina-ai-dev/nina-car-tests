@@ -7,7 +7,7 @@ specs that still sit on the fake panel through panel-bridge.
 | project | what | against |
 |---|---|---|
 | `car` | `nina-car --ivx-control` as the IVX System UI's mandatory persona component (contract `ivx.persona/1`): her ready line, placements applied (shown: after a frame, exactly the region; hidden: at once), the newest revision winning, lines not the contract's ignored, nothing on her stdout but the contract's lines, an answer within 2 s, stdin closed: ended within 1 s. Her installed layout and her manifest as the IVX launcher accepts it (exactly its keys, an absolute exec, NINA_* env only), and the installed binary run with no library path of hers. | the car build (`-DNINA_QT_CAR=ON`), her panel faked from nina-car's protojson fixtures |
-| `qt` | her Qt view (desktop `nina-qt`) through its test probe: her face and conversation, her pages, a plugin's card from its data, her settings, profiles, the core it starts | fsttm-live's panel-bridge (gRPC) before the fake panel (`fake/panel.mjs`) |
+| `qt` | her Qt view (desktop `nina-qt`) through its test probe: her face and conversation, her pages, a plugin's card from its data, her settings, profiles, the core it starts; her Google setup page (`setup.spec`: a fake Google on 127.0.0.1, `NINA_GOOGLE_FAKE`; skipped on a build without Qt NetworkAuth) | fsttm-live's panel-bridge (gRPC) before the fake panel (`fake/panel.mjs`) |
 
 Next, with nina-car's own core (nina-core, gRPC only): her car core with a fake vehicle feed (cabin readings, audio
 focus), and the car panel's items through the probe.
