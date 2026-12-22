@@ -180,11 +180,31 @@ test.describe("nina-car's core with her car panel", () => {
     await new Promise((r) => setTimeout(r, 1500));
     expect(panel.proc.p.exitCode, "CarPanel still running without her core").toBeNull();
     await expect.poll(() => panel.up(), { message: "CarPanel answers without her core" }).toBe(true);
+    await expect.poll(() => panel.find("core-gone").then(shown), { message: "CarPanel says her core is not there" }).toBe(true);
     await car.core(); // the same home and socket (a stale socket file left by the kill)
+    await expect.poll(() => panel.find("core-gone").then(shown), { message: "her core back: CarPanel's 'not there' goes", timeout: 20000 }).toBe(false);
     const qt = await car.view(QT_APP); // a fresh desktop view types the line
     await car.type(qt, "Will it rain after the restart?");
     await expect.poll(() => car.asked.some((t) => t.includes("after the restart")), { message: "the restarted core heard it" }).toBe(true);
-    await expect.poll(() => panel.said(), { message: "CarPanel reconnected and shows the line", timeout: 20000 }).toContain("nina: Dry until nine.");
+    try {
+      await expect.poll(() => panel.said(), { message: "CarPanel reconnected and shows the line", timeout: 20000 }).toContain("nina: Dry until nine.");
+    } finally {
+      const items = (await panel.items().catch(() => [])).filter((i) => i.visible).map((i) => `${i.name} ${JSON.stringify(i.text || "").slice(0, 60)}`);
+      await test.info().attach("carpanel-items.txt", { body: items.join("\n"), contentType: "text/plain" });
+    }
+  });
+
+  test("6. a view opened after a turn draws it from her state (a reconnected CarPanel misses no turn)", async ({ car }) => {
+    // KNOWN GAP (2026-12-22): panel.v1 State carries prefs, status, choices and facts, no conversation: a view opened, or
+    // reconnected, after a turn draws none of it. Raised with revisor; this turns red ("expected to fail") once fixed.
+    test.fail();
+    await car.core();
+    const qt = await car.view(QT_APP);
+    await car.type(qt, "Will it rain before the panel?");
+    await expect.poll(() => qt.said(), { message: "the turn on the typing view", timeout: 15000 }).toContain("nina: Dry until nine.");
+    const panel = await car.view();
+    await expect.poll(() => panel.said(), { message: "CarPanel, opened after, draws the turn", timeout: 10000 })
+      .toEqual(["you: Will it rain before the panel?", "nina: Dry until nine."]);
   });
 
   test("5. a socket it cannot listen on: her core ends with an error, not a core no view can reach", async ({ car }) => {
