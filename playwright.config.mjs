@@ -23,7 +23,7 @@ export default defineConfig({
     timezoneId: "Europe/Berlin",
   },
   projects: [
-    { name: "car", testMatch: /car\/.*\.spec\.mjs/ },
-    { name: "qt", testMatch: /qt\/.*\.spec\.mjs/, use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } } },
+    { name: "car", testMatch: /tests\/car\/[^/]+\.spec\.mjs$/ },
+    { name: "qt", testMatch: /tests\/qt\/[^/]+\.spec\.mjs$/, use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } } },
   ],
 });
