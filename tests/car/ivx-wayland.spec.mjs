@@ -6,7 +6,8 @@
 // nopos; "-" without nopos; a wrong size. Off Wayland, ivx.spec holds: no flag, and numbers.
 //
 // Runs her under a headless weston (WESTON, else weston on PATH). Skipped without a compositor, or while the built
-// nina-car has no nopos (before revisor's step). Under NINA_REQUIRE_ALL, a missing compositor is a failure.
+// nina-car has no nopos (before revisor's step). Under NINA_REQUIRE_WAYLAND (this repo's CI, which installs weston), a
+// missing compositor is a failure; NINA_REQUIRE_ALL alone does not ask for one (nina-car's CI has none yet).
 import { spawn, execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -20,7 +21,7 @@ const hasNopos = () => {
   const b = fs.readFileSync(CAR);
   return b.includes(Buffer.from("nopos", "latin1")) || b.includes(Buffer.from("nopos", "utf16le"));
 };
-const noWeston = absent ? absent : !WESTON && !process.env.NINA_REQUIRE_ALL ? "no weston for a headless Wayland (WESTON)" : "";
+const noWeston = absent ? absent : !WESTON && !process.env.NINA_REQUIRE_WAYLAND ? "no weston for a headless Wayland (WESTON)" : "";
 const skip = noWeston || (!hasNopos() ? `this nina-car has no nopos yet (${CAR})` : "");
 
 const HIDDEN = { x: 0, y: 0, w: 0, h: 0 };
@@ -31,7 +32,7 @@ const APPLIED = /^applied (\d+) (\S+) (\S+) (\d+) (\d+) ([01])$/;
 let wl;
 function onWeston() {
   test.beforeEach(async () => {
-    expect(WESTON, "a compositor (NINA_REQUIRE_ALL)").not.toBe("");
+    expect(WESTON, "a compositor (NINA_REQUIRE_WAYLAND)").not.toBe("");
     const run = fs.mkdtempSync("/tmp/ncw");
     fs.chmodSync(run, 0o700);
     const socket = "wayland-nct";
