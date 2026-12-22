@@ -5,25 +5,14 @@
 // own transport http and grpc . no need to keep both in each"; "important part is to make automated tests for
 // nina-car".
 //
-//   NINA_CAR_CORE   nina-car-core (cd core && go build -tags grpc ./cmd/nina-car-core); none: these specs skip. Its
-//                   metis runtime from the environment (LD_LIBRARY_PATH), as it is built
-//   NINA_CAR_VIEW   the desktop build's nina-car, with the probe (default ../nina-car/build/nina-car)
-//   NINA_QT_APP     the desktop view (tests/qt/qt.mjs's), for typing
+// What it runs on (NINA_CAR_CORE, NINA_CAR_VIEW, NINA_QT_APP) and whether it is there: core.mjs.
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import http from "node:http";
 import net from "node:net";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { test as base, expect } from "@playwright/test";
-import { APP as QT_APP } from "../qt/qt.mjs";
-
-const here = path.dirname(fileURLToPath(import.meta.url)), repo = path.resolve(here, "..", "..");
-const CORE = process.env.NINA_CAR_CORE || "";
-const VIEW = process.env.NINA_CAR_VIEW || path.resolve(repo, "..", "nina-car", "build", "nina-car");
-const absent = !CORE || !fs.existsSync(CORE) ? `nina-car-core is not built (NINA_CAR_CORE: ${CORE || "unset"})`
-  : !fs.existsSync(VIEW) ? `no desktop nina-car with the probe (no ${VIEW}; NINA_CAR_VIEW)`
-  : !fs.existsSync(QT_APP) ? `no desktop view to type in (no ${QT_APP}; NINA_QT_APP)` : "";
+import { CORE, VIEW, QT_APP, absent } from "./core.mjs";
 
 const freePort = () => new Promise((ok, no) => { const s = net.createServer(); s.listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => ok(p)); }); s.on("error", no); });
 const shown = (i) => !!i && i.visible;

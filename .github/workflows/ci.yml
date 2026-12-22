@@ -1,7 +1,8 @@
 # nina-car-tests CI: nina-car's main built (the desktop nina-qt and the car build), installed into a stage as the IVX
 # image installs it, and both projects run against it: car (ivx.persona/1 end to end, the installed layout and
-# manifest) and qt (the Qt view through its probe, on panel-bridge before the fake panel). Every push here, every
-# morning against nina-car's main, and by hand.
+# manifest; core.spec: CarPanel on nina-car-core, built here as nina-car's core job builds it) and qt (the Qt view
+# through its probe, on panel-bridge before the fake panel). Every push here, every morning against nina-car's main,
+# and by hand.
 name: ci
 on:
   push:
@@ -12,6 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       nina_car_ref: { description: "nina-car revision to test", default: main }
+      core_override: { description: "a binary in place of nina-car-core (a CONTROL: /bin/false turns core.spec red)", default: "" }
 
 env:
   QT_VERSION: "6.12.1"
@@ -28,6 +30,10 @@ jobs:
       - name: fsttm-live at nina-car's pin
         run: |
           echo "FSTTM_LIVE_REF=$(sed -n 's/^ *FSTTM_LIVE_REF: *//p' deps/nina-car/.github/workflows/ci.yml | head -1)" >> "$GITHUB_ENV"
+          echo "PIN_METIS_LANG=$(sed -n 's/^ *PIN_METIS_LANG: *\([0-9a-f]*\).*/\1/p' deps/nina-car/.github/workflows/ci.yml | head -1)" >> "$GITHUB_ENV"
+      # her core's metis runtime (libmetis_rt, cgo), at nina-car's pin
+      - uses: actions/checkout@v4
+        with: { repository: metis-lang-dev/metis-lang, ref: "${{ env.PIN_METIS_LANG }}", path: deps/metis-lang }
       - uses: actions/checkout@v4
         with: { repository: nina-ai-dev/fsttm-live, ref: "${{ env.FSTTM_LIVE_REF }}", path: deps/fsttm-live }
       # the "two views, one presenter" specs open her web view beside the Qt view (NINA_WWW)
@@ -56,6 +62,18 @@ jobs:
           cmake -S qt -B build-car -G Ninja -DCMAKE_BUILD_TYPE=Release -DNINA_QT_CAR=ON -DFSTTM_LIVE_DIR=$GITHUB_WORKSPACE/deps/fsttm-live
           cmake --build build-car
           DESTDIR=$GITHUB_WORKSPACE/stage cmake --install build-car --prefix /usr
+      # her core (nina-car core/), as nina-car's core job builds it: libmetis_rt, then -tags grpc, the runtime by rpath
+      - uses: actions/setup-go@v5
+        with: { go-version-file: deps/nina-car/core/go.mod, cache-dependency-path: deps/nina-car/core/go.sum }
+      - name: nina-car-core
+        env:
+          GOWORK: "off"
+          CGO_CFLAGS: -I${{ github.workspace }}/deps/metis-lang/runtime/c
+          CGO_LDFLAGS: -L${{ github.workspace }}/deps/metis-lang/runtime/build -Wl,-rpath,${{ github.workspace }}/deps/metis-lang/runtime/build
+        run: |
+          cmake -S deps/metis-lang/runtime -B deps/metis-lang/runtime/build >/dev/null && cmake --build deps/metis-lang/runtime/build -j4
+          (cd deps/nina-car/core && go build -tags grpc -o "$GITHUB_WORKSPACE/nina-car-core" ./cmd/nina-car-core)
+          test -x deps/nina-car/build/nina-car # the desktop build's nina-car, with the probe (core.spec's view)
       - uses: actions/setup-go@v5
         with: { go-version-file: deps/fsttm-live/go.mod, cache-dependency-path: deps/fsttm-live/go.sum }
       - uses: actions/setup-node@v4
@@ -66,6 +84,8 @@ jobs:
           NINA_CAR_FIXTURES: ${{ github.workspace }}/deps/nina-car/qt/tests/fixtures
           NINA_CAR_STAGE: ${{ github.workspace }}/stage
           NINA_QT_APP: ${{ github.workspace }}/deps/nina-car/build/nina-qt
+          NINA_CAR_CORE: ${{ inputs.core_override || format('{0}/nina-car-core', github.workspace) }}
+          NINA_CAR_VIEW: ${{ github.workspace }}/deps/nina-car/build/nina-car
           NINA_FSTTM: ${{ github.workspace }}/deps/fsttm-live
           NINA_WWW: ${{ github.workspace }}/deps/nina-kiosk/ha-ui/www/nina
           TMPDIR: /tmp
@@ -75,7 +95,9 @@ jobs:
           (cd "$NINA_FSTTM" && go mod download)
           npm ci
           npx playwright install --with-deps chromium
-          npx playwright test --reporter=line
+          PLAYWRIGHT_JSON_OUTPUT_NAME=results.json npx playwright test --reporter=line,json || rc=$?
+          node -e 'const r=require("./results.json"),n={};const walk=(s)=>{for(const x of s.suites||[])walk(x);for(const sp of s.specs||[])if(sp.file.endsWith("core.spec.mjs"))for(const t of sp.tests)n[t.status]=(n[t.status]||0)+1};walk(r);console.log("core.spec:",JSON.stringify(n))'
+          exit ${rc:-0}
       - uses: actions/upload-artifact@v4
         if: failure()
         with: { name: playwright, path: test-results, if-no-files-found: ignore }
