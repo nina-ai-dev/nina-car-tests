@@ -26,7 +26,8 @@ jobs:
       - uses: actions/checkout@v4
         with: { repository: nina-ai-dev/nina-car, ref: "${{ inputs.nina_car_ref || 'main' }}", path: deps/nina-car }
       - name: fsttm-live at nina-car's pin
-        run: echo "FSTTM_LIVE_REF=$(sed -n 's/^ *FSTTM_LIVE_REF: *//p' deps/nina-car/.github/workflows/ci.yml | head -1)" >> "$GITHUB_ENV"
+        run: |
+          echo "FSTTM_LIVE_REF=$(sed -n 's/^ *FSTTM_LIVE_REF: *//p' deps/nina-car/.github/workflows/ci.yml | head -1)" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
         with: { repository: nina-ai-dev/fsttm-live, ref: "${{ env.FSTTM_LIVE_REF }}", path: deps/fsttm-live }
       # the "two views, one presenter" specs open her web view beside the Qt view (NINA_WWW)
