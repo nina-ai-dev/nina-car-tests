@@ -96,7 +96,7 @@ jobs:
           npm ci
           npx playwright install --with-deps chromium
           PLAYWRIGHT_JSON_OUTPUT_NAME=results.json npx playwright test --reporter=line,json || rc=$?
-          node -e 'const r=require("./results.json"),n={};const walk=(s)=>{for(const x of s.suites||[])walk(x);for(const sp of s.specs||[])if(sp.file.endsWith("core.spec.mjs"))for(const t of sp.tests)n[t.status]=(n[t.status]||0)+1};walk(r);console.log("core.spec:",JSON.stringify(n))'
+          node -e 'const r=require("./results.json"),n={};const walk=(s)=>{for(const x of s.suites||[])walk(x);for(const sp of s.specs||[])if(/(^|\/)car\/core\.spec\.mjs$/.test(sp.file))for(const t of sp.tests)n[t.status]=(n[t.status]||0)+1};walk(r);console.log("car/core.spec:",JSON.stringify(n))'
           exit ${rc:-0}
       - uses: actions/upload-artifact@v4
         if: failure()
