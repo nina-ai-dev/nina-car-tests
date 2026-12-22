@@ -195,9 +195,8 @@ test.describe("nina-car's core with her car panel", () => {
   });
 
   test("6. a view opened after a turn draws it from her state (a reconnected CarPanel misses no turn)", async ({ car }) => {
-    // KNOWN GAP (2026-12-22): panel.v1 State carries prefs, status, choices and facts, no conversation: a view opened, or
-    // reconnected, after a turn draws none of it. Raised with revisor; this turns red ("expected to fail") once fixed.
-    test.fail();
+    // Was a known gap (panel.v1 State has no conversation); fixed in nina-car d2ee5cb: the view asks GetConversation
+    // with each state.
     await car.core();
     const qt = await car.view(QT_APP);
     await car.type(qt, "Will it rain before the panel?");
