@@ -30,8 +30,18 @@ panel.state.facts.panel = { web: panel.url.replace("http://", ""), grpc: "unix:/
 const words = fs.openSync((process.env.NINA_STANDIN_LOG || "/dev/null") + (process.env.NINA_STANDIN_LOG ? ".bridge" : ""), "a");
 const bridge = spawn(process.env.NINA_BRIDGE, ["-panel", panel.url, "-grpc", given.grpc], { stdio: ["ignore", "ignore", words] });
 // ended: its bridge, its panel; at most a second (an open stream can hold the panel's close), as a core that is asked
-// to stop must
-const end = async () => { setTimeout(() => process.exit(0), 1000).unref(); bridge.kill("SIGTERM"); await panel.close(); process.exit(0); };
+// to stop must. Its bridge is waited for: it takes the socket's file away as it ends, and one that ends after the core would take
+// the next core's, on the same path (a profile's socket is always the same)
+let ending = false;
+const end = async () => {
+  if (ending) return;
+  ending = true;
+  setTimeout(() => { bridge.kill("SIGKILL"); process.exit(0); }, 1000).unref();
+  const gone = new Promise((ok) => bridge.once("exit", ok));
+  bridge.kill("SIGTERM");
+  await Promise.all([gone, panel.close()]);
+  process.exit(0);
+};
 process.on("SIGTERM", end);
 process.on("SIGINT", end);
-bridge.on("exit", (c) => { console.error(`standin: its bridge exited (${c})`); process.exit(4); });
+bridge.on("exit", (c) => { if (ending) return; console.error(`standin: its bridge exited (${c})`); process.exit(4); });

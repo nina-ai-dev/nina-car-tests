@@ -96,7 +96,8 @@ test.describe("her Qt app's profiles", () => {
     // her setup's sign-in done: her core (restarted) says her account
     const v = await launch(["--profile", id], { NINA_STANDIN_ACCOUNT: "someone@example.org" });
     await expect.poll(() => { try { return JSON.parse(fs.readFileSync(path.join(data, "nina-qt", "profiles", id, "profile.json"), "utf8")).account; } catch { return ""; } },
-      { message: "the profile named by her account", timeout: 15000 }).toBe("someone@example.org");
+      { message: "the profile named by her account", timeout: 15000 }).toBe("someone@example.org")
+      .catch((e) => { e.message += `\n\nher app said:\n${v.app.lines.slice(-40).join("\n")}\ncores: ${JSON.stringify(cores())}`; throw e; }); // it failed once on CI (nina-car 88b1bda) with no word why
     await expect.poll(() => desktop(id).Name).toBe("Nina — someone@example.org");
     expect(shown(await v.find("setup-open")), "no setup button once her account is linked").toBe(false);
     await v.click("page-settings");
