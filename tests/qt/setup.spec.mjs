@@ -293,8 +293,12 @@ test.describe("her Google setup in her Qt window", () => {
     await expect.poll(() => w.seen("panel-setup")).toBe(true);
     await w.click("panel-setup");
     await expect.poll(() => w.seen("view-setup"), { message: "Settings' button: her setup page (the client is there)" }).toBe(true);
-    expect(await w.step(), "from its start").toBe("choose");
+    // a sign-in kept in the profile: her setup opens at its projects, no sign-in again (nina-car f59f885; the owner,
+    // 24 December 2026: a second sign-in is a second two-factor); Start over is the way to its start
+    await expect.poll(() => w.step(), { message: "a sign-in kept: at its projects" }).toBe("projects");
     expect(w.opens(SETUP_HTML), "not the browser's").toEqual([]);
+    await w.click("setup-from-start");
+    await expect.poll(() => w.step(), { message: "Start over: from its start" }).toBe("choose");
     await signIn(w);
     await expect.poll(() => w.step()).toBe("projects");
     const posts = google.calls.filter((c) => c.startsWith("POST /crm/v3/projects") || /^POST \/apikeys\/v2\/projects\/.*\/keys$/.test(c)).length;
