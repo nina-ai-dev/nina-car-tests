@@ -19,11 +19,15 @@ const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { retu
 
 test.describe("her Qt app's profiles", () => {
   test.skip(!!absent, absent);
-  let home, run, data, prepare, opened;
+  // her profiles are under the CONFIG home since nina-car f59f885 (the owner, 24 December 2026: "move store dir for
+  // nina-qt in ~/.config/nina-qt"), her launchers stay in the data home; both are the test's own folders, so nothing
+  // is written into the machine's. NINA_QT_SIGNIN=browser: Google's pages by the browser's road (its log), whether
+  // the build has Qt WebEngine or not
+  let home, run, data, config, prepare, opened;
   test.beforeEach(() => {
     home = fs.mkdtempSync(path.join(os.tmpdir(), "np"));
-    run = path.join(home, "run"); data = path.join(home, "data");
-    fs.mkdirSync(run, { mode: 0o700 }); fs.mkdirSync(data);
+    run = path.join(home, "run"); data = path.join(home, "data"); config = path.join(home, "config");
+    fs.mkdirSync(run, { mode: 0o700 }); fs.mkdirSync(data); fs.mkdirSync(config);
     prepare = path.join(home, "prepare.sh"); // as nina-local's run.sh prepare DIR: her files in DIR (here a mark, and the args)
     fs.writeFileSync(prepare, `#!/bin/sh\necho "$@" >> "${home}/prepared.log"\n[ -n "$PREPARE_FAIL" ] && { echo "prepare: $PREPARE_FAIL" >&2; exit 2; }\nmkdir -p "$2/nina" && echo prepared > "$2/nina/mark"\n`, { mode: 0o755 });
   });
@@ -34,7 +38,7 @@ test.describe("her Qt app's profiles", () => {
     const port = await freePort();
     const app = started(APP, [...args, "--core", STANDIN, "--prepare", prepare], {
       QT_QPA_PLATFORM: "offscreen", QT_QUICK_BACKEND: "software", NINA_QT_PROBE: `127.0.0.1:${port}`,
-      XDG_RUNTIME_DIR: run, XDG_DATA_HOME: data, NINA_QT_OPEN_LOG: "1",
+      XDG_RUNTIME_DIR: run, XDG_DATA_HOME: data, XDG_CONFIG_HOME: config, NINA_QT_SIGNIN: "browser", NINA_QT_OPEN_LOG: "1",
       NINA_BRIDGE: bridgeBin(), NINA_STANDIN_LOG: path.join(home, "cores.log"), NINA_GRPC: "", NINA_CORE: "", NINA_CONFIG: "", ...env,
     }, "nina-qt");
     const base = `http://127.0.0.1:${port}`;
@@ -54,7 +58,7 @@ test.describe("her Qt app's profiles", () => {
     };
   }
   const cores = () => { const f = path.join(home, "cores.log"); return fs.existsSync(f) ? fs.readFileSync(f, "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l)) : []; };
-  const profiles = () => { const d = path.join(data, "nina-qt", "profiles"); return fs.existsSync(d) ? fs.readdirSync(d) : []; };
+  const profiles = () => { const d = path.join(config, "nina-qt", "profiles"); return fs.existsSync(d) ? fs.readdirSync(d) : []; };
   const launcher = (id) => path.join(data, "applications", `nina-${id}.desktop`);
   const desktop = (id) => Object.fromEntries(fs.readFileSync(launcher(id), "utf8").split("\n").filter((l) => l.includes("=")).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]));
 
@@ -66,7 +70,7 @@ test.describe("her Qt app's profiles", () => {
     await expect.poll(() => cores().length, { message: "her core started", timeout: 20000 }).toBe(1);
     const [id] = profiles();
     expect(id).toMatch(/^[0-9a-f]{10}$/);
-    const dir = path.join(data, "nina-qt", "profiles", id);
+    const dir = path.join(config, "nina-qt", "profiles", id);
     expect(fs.statSync(dir).mode & 0o777, "its folder: no one else's").toBe(0o700);
     expect(fs.readFileSync(path.join(home, "prepared.log"), "utf8").trim(), "prepared as nina-local's run.sh is").toBe(`prepare ${dir}`);
     expect(fs.existsSync(path.join(dir, "nina", "mark")), "her files in it").toBe(true);
@@ -95,7 +99,7 @@ test.describe("her Qt app's profiles", () => {
     await w.app.stop();
     // her setup's sign-in done: her core (restarted) says her account
     const v = await launch(["--profile", id], { NINA_STANDIN_ACCOUNT: "someone@example.org" });
-    await expect.poll(() => { try { return JSON.parse(fs.readFileSync(path.join(data, "nina-qt", "profiles", id, "profile.json"), "utf8")).account; } catch { return ""; } },
+    await expect.poll(() => { try { return JSON.parse(fs.readFileSync(path.join(config, "nina-qt", "profiles", id, "profile.json"), "utf8")).account; } catch { return ""; } },
       { message: "the profile named by her account", timeout: 15000 }).toBe("someone@example.org")
       .catch((e) => { e.message += `\n\nher app said:\n${v.app.lines.slice(-40).join("\n")}\ncores: ${JSON.stringify(cores())}`; throw e; }); // it failed once on CI (nina-car 88b1bda) with no word why
     await expect.poll(() => desktop(id).Name).toBe("Nina — someone@example.org");
@@ -118,7 +122,7 @@ test.describe("her Qt app's profiles", () => {
     await expect.poll(() => a.find("view-nina").then(shown)).toBe(true);
     // its launcher again: a process that asks the open window and ends at once (no probe of its own)
     const second = spawnSync(APP, ["--profile", id, "--core", STANDIN, "--prepare", prepare], {
-      env: { ...process.env, QT_QPA_PLATFORM: "offscreen", QT_QUICK_BACKEND: "software", XDG_RUNTIME_DIR: run, XDG_DATA_HOME: data,
+      env: { ...process.env, QT_QPA_PLATFORM: "offscreen", QT_QUICK_BACKEND: "software", XDG_RUNTIME_DIR: run, XDG_DATA_HOME: data, XDG_CONFIG_HOME: config, NINA_QT_SIGNIN: "browser",
         XDG_ACTIVATION_TOKEN: "token-of-the-launch", NINA_BRIDGE: bridgeBin(), NINA_STANDIN_LOG: path.join(home, "cores.log"),
         NINA_QT_PROBE: "", NINA_CORE: "", NINA_CONFIG: "", NINA_GRPC: "" },
       encoding: "utf8", timeout: 15000,

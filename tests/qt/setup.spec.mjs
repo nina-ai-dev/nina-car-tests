@@ -113,12 +113,12 @@ function fakeGoogle() {
 test.describe("her Google setup in her Qt window", () => {
   test.skip(!!noSetup, noSetup);
   test.setTimeout(90_000); // a profile's window, its core, a sign-in, her projects made (each operation polled at 1 s)
-  let home, run, data, prepare, client, google;
+  let home, run, data, config, prepare, client, google;
   const apps = [];
   test.beforeEach(async () => {
     home = fs.mkdtempSync(path.join(os.tmpdir(), "ns"));
-    run = path.join(home, "run"); data = path.join(home, "data");
-    fs.mkdirSync(run, { mode: 0o700 }); fs.mkdirSync(data);
+    run = path.join(home, "run"); data = path.join(home, "data"); config = path.join(home, "config");
+    fs.mkdirSync(run, { mode: 0o700 }); fs.mkdirSync(data); fs.mkdirSync(config);
     client = path.join(home, "client.json");
     fs.writeFileSync(client, JSON.stringify({ installed: { client_id: CLIENT_ID, client_secret: SECRET, redirect_uris: ["http://localhost"] } }));
     // as nina-local's run.sh prepare DIR, and the profile's Desktop client put there when PREPARE_CLIENT names one
@@ -142,7 +142,7 @@ test.describe("her Google setup in her Qt window", () => {
     const port = await freePort();
     const app = started(APP, [...args, "--core", STANDIN, "--prepare", prepare], {
       QT_QPA_PLATFORM: "offscreen", QT_QUICK_BACKEND: "software", NINA_QT_PROBE: `127.0.0.1:${port}`,
-      XDG_RUNTIME_DIR: run, XDG_DATA_HOME: data, NINA_QT_OPEN_LOG: "1", NINA_GOOGLE_FAKE: google.url,
+      XDG_RUNTIME_DIR: run, XDG_DATA_HOME: data, XDG_CONFIG_HOME: config, NINA_QT_SIGNIN: "browser", NINA_QT_OPEN_LOG: "1", NINA_GOOGLE_FAKE: google.url,
       PREPARE_CLIENT: withClient ? client : "",
       NINA_BRIDGE: bridgeBin(), NINA_STANDIN_LOG: path.join(home, "cores.log"), NINA_GRPC: "", NINA_CORE: "", NINA_CONFIG: "", ...env,
     }, "nina-qt");
@@ -168,7 +168,7 @@ test.describe("her Google setup in her Qt window", () => {
     return w;
   }
   const cores = () => { const f = path.join(home, "cores.log"); return fs.existsSync(f) ? fs.readFileSync(f, "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l)) : []; };
-  const profileDir = () => { const d = path.join(data, "nina-qt", "profiles"); const [id] = fs.existsSync(d) ? fs.readdirSync(d) : []; return id ? path.join(d, id) : ""; };
+  const profileDir = () => { const d = path.join(config, "nina-qt", "profiles"); const [id] = fs.existsSync(d) ? fs.readdirSync(d) : []; return id ? path.join(d, id) : ""; };
   const SETUP_HTML = /open: http:\/\/127\.0\.0\.1:\d+\/nina\/setup\.html/;
 
   // added: a fresh profile through the picker's Add, its window up
