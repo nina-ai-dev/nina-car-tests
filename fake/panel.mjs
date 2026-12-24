@@ -58,7 +58,7 @@ function serveFile(res, root, rel) {
   fs.createReadStream(real).pipe(res);
 }
 const notFound = (res) => { res.writeHead(404, { "Content-Type": "text/plain" }); res.end("not found"); };
-const json = (res, v, code = 200) => { res.writeHead(code, { "Content-Type": "application/json" }); res.end(JSON.stringify(v)); };
+const json = (res, v, code = 200, more = {}) => { res.writeHead(code, { "Content-Type": "application/json", ...more }); res.end(JSON.stringify(v)); };
 const body = (req) => new Promise((ok, bad) => { let b = ""; req.on("data", (c) => (b += c)); req.on("end", () => { try { ok(b ? JSON.parse(b) : {}); } catch (e) { bad(e); } }); });
 
 // startPanel: a panel on 127.0.0.1 (port 0: any free one). Returns its url and the test's handles.
@@ -68,7 +68,13 @@ export async function startPanel({ port = 0, state = fixture(), dirs = paths(), 
   const st = structuredClone(state);
   const epoch = Date.now(); // this panel's run: the screen's revisions are its own (fsttm-live web.go)
   const conversation = [], recent = [], calls = [], clients = new Set();
-  const send = (res, kind, v) => res.write(`event: ${kind}\ndata: ${JSON.stringify(v)}\n\n`);
+  // her events' numbers, as her panel says them (fsttm-live internal/plugins/web/order.go, panel.v1 Event.seq): each
+  // "ev" has an id line "<run>.<seq>"; her state says "through" and "run"; her conversation and what she did lately
+  // say them in two headers. Her status has no number. A view applies the events numbered above its snapshot's.
+  const run = epoch.toString(36);
+  let seq = 0;
+  const send = (res, kind, v, n = 0) => res.write(`${n ? `id: ${run}.${n}\n` : ""}event: ${kind}\ndata: ${JSON.stringify(v)}\n\n`);
+  const through = () => ({ "X-Panel-Through": String(seq), "X-Panel-Run": run });
 
   // the remote screens' audio sockets, each: its text messages up, its microphone's PCM (16 kHz s16le), its frames' sizes
   const sockets = [];
@@ -106,7 +112,8 @@ export async function startPanel({ port = 0, state = fixture(), dirs = paths(), 
       if (STICKY.has(k)) st.facts[k] = e;
       if (CONVO.has(k)) conversation.push({ at: Math.floor(Date.now() / 1000), ...e });
       if (RECENT.has(k)) recent.push({ at: Math.floor(Date.now() / 1000), ...e });
-      for (const c of clients) send(c, "ev", e);
+      const n = ++seq;
+      for (const c of clients) send(c, "ev", e, n);
       if (panel.core) cards.observe(e); // her core's tools' cards (step 5b), after the event as her core's own write comes
     },
     core: true, // her core's part (guests.mjs): a test of a page alone sets false
@@ -129,7 +136,8 @@ export async function startPanel({ port = 0, state = fixture(), dirs = paths(), 
         for (const k of drop || []) { delete rec.guests[k]; if (rec.openGuest === k) rec.openGuest = null; }
       }
       st.facts.screen = rec;
-      for (const c of clients) send(c, "ev", { ev: "screen", ...rec });
+      const n = ++seq;
+      for (const c of clients) send(c, "ev", { ev: "screen", ...rec }, n);
       if (panel.core) cards.observe({ ev: "screen", ...rec }); // what her stage shows: her core follows it
       return { rec };
     },
@@ -146,12 +154,12 @@ export async function startPanel({ port = 0, state = fixture(), dirs = paths(), 
     try {
       if (req.method === "GET" && p === "/") { res.writeHead(302, { Location: "/nina/shell.html" }); return res.end(); }
       if (req.method === "GET" && p === "/api/state") {
-        if (!slowState) return json(res, st);
-        const asked = structuredClone(st);
+        if (!slowState) return json(res, { ...st, through: seq, run });
+        const asked = { ...structuredClone(st), through: seq, run };
         return void setTimeout(() => json(res, asked), slowState);
       }
-      if (req.method === "GET" && p === "/api/conversation") return json(res, conversation);
-      if (req.method === "GET" && p === "/api/recent") return json(res, recent);
+      if (req.method === "GET" && p === "/api/conversation") return json(res, conversation, 200, through());
+      if (req.method === "GET" && p === "/api/recent") return json(res, recent, 200, through());
       if (req.method === "GET" && p === "/api/events") {
         res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", Connection: "keep-alive" });
         clients.add(res);
